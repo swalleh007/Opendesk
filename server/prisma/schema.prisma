@@ -1,0 +1,202 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Enum-like string fields (SQLite has no native enums):
+// User.role:        ADMIN | AGENT | CUSTOMER
+// Ticket.status:    NEW | OPEN | PENDING | ON_HOLD | SOLVED | CLOSED
+// Ticket.priority:  LOW | NORMAL | HIGH | URGENT
+// Ticket.type:      QUESTION | INCIDENT | PROBLEM | TASK
+// Ticket.channel:   WEB | EMAIL | AGENT | API
+
+model User {
+  id             Int           @id @default(autoincrement())
+  name           String
+  email          String        @unique
+  passwordHash   String?
+  role           String        @default("CUSTOMER")
+  phone          String?
+  notes          String?
+  active         Boolean       @default(true)
+  organizationId Int?
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  requestedTickets Ticket[]      @relation("requester")
+  assignedTickets  Ticket[]      @relation("assignee")
+  comments         Comment[]
+  events           TicketEvent[]
+  groups           GroupMember[]
+  articles         Article[]
+  macros           Macro[]
+}
+
+model Organization {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  domain    String?
+  notes     String?
+  createdAt DateTime @default(now())
+  users     User[]
+  tickets   Ticket[]
+}
+
+model Group {
+  id          Int           @id @default(autoincrement())
+  name        String        @unique
+  description String?
+  createdAt   DateTime      @default(now())
+  members     GroupMember[]
+  tickets     Ticket[]
+}
+
+model GroupMember {
+  groupId Int
+  userId  Int
+  group   Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user    User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+}
+
+model Ticket {
+  id              Int           @id @default(autoincrement())
+  subject         String
+  status          String        @default("NEW")
+  priority        String        @default("NORMAL")
+  type            String        @default("QUESTION")
+  channel         String        @default("WEB")
+  tags            String        @default("")
+  requesterId     Int
+  requester       User          @relation("requester", fields: [requesterId], references: [id], onDelete: Cascade)
+  assigneeId      Int?
+  assignee        User?         @relation("assignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  groupId         Int?
+  group           Group?        @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  organizationId  Int?
+  organization    Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  firstReplyDueAt DateTime?
+  resolutionDueAt DateTime?
+  firstRepliedAt  DateTime?
+  solvedAt        DateTime?
+  satisfaction    String?
+  satisfactionComment String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  comments        Comment[]
+  events          TicketEvent[]
+
+  @@index([status])
+  @@index([assigneeId])
+  @@index([requesterId])
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  ticketId  Int
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId  Int?
+  author    User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  body      String
+  public    Boolean  @default(true)
+  via       String   @default("WEB")
+  createdAt DateTime @default(now())
+
+  @@index([ticketId])
+}
+
+model TicketEvent {
+  id        Int      @id @default(autoincrement())
+  ticketId  Int
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  actorId   Int?
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  field     String
+  fromValue String?
+  toValue   String?
+  source    String   @default("user")
+  createdAt DateTime @default(now())
+
+  @@index([ticketId])
+}
+
+model Macro {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  body        String?
+  // JSON: { status?, priority?, type?, assigneeId?, groupId?, addTags?: string[], removeTags?: string[], public?: boolean }
+  actions     String   @default("{}")
+  active      Boolean  @default(true)
+  createdById Int?
+  createdBy   User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+}
+
+model View {
+  id         Int      @id @default(autoincrement())
+  title      String
+  // JSON: { status?: string[], priority?: string[], assignee?: "me"|"unassigned"|number, groupId?: number, tag?: string, type?: string[] }
+  conditions String   @default("{}")
+  position   Int      @default(0)
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+}
+
+model Trigger {
+  id         Int      @id @default(autoincrement())
+  title      String
+  active     Boolean  @default(true)
+  position   Int      @default(0)
+  // "created" | "updated" | "any"
+  event      String   @default("created")
+  // JSON: [{ field, operator: "is"|"is_not"|"contains"|"not_contains", value }]
+  conditions String   @default("[]")
+  // JSON: [{ type: "set", field, value } | { type: "add_tags", value } | { type: "internal_note", value } | { type: "public_reply", value }]
+  actions    String   @default("[]")
+  createdAt  DateTime @default(now())
+}
+
+model SlaPolicy {
+  id                Int    @id @default(autoincrement())
+  priority          String @unique
+  firstReplyMinutes Int
+  resolutionMinutes Int
+}
+
+model Category {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String?
+  icon        String?
+  position    Int       @default(0)
+  articles    Article[]
+  createdAt   DateTime  @default(now())
+}
+
+model Article {
+  id         Int      @id @default(autoincrement())
+  title      String
+  body       String
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  authorId   Int?
+  author     User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  published  Boolean  @default(false)
+  views      Int      @default(0)
+  helpfulYes Int      @default(0)
+  helpfulNo  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Setting {
+  key   String @id
+  value String
+}
