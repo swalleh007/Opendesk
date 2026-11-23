@@ -12,13 +12,16 @@ export default function HelpCenterLayout() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <Link to="/" className="flex items-center gap-2 font-semibold text-slate-900">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-700 text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-brand-700 text-white">
               <svg viewBox="0 0 32 32" className="h-5 w-5"><path d="M9 11a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-5l-4 4v-4a3 3 0 0 1-2-3z" fill="currentColor" /></svg>
             </span>
             {settings?.helpdeskName ?? "Opendesk"} <span className="font-normal text-slate-400">Help Center</span>
           </Link>
           <nav className="flex items-center gap-5 text-sm">
-            <Link to="/requests/new" className="font-medium text-slate-700 hover:text-brand-700">Submit a request</Link>
+            {settings?.allowPublicRequests !== "false" && (
+              <Link to="/requests/new" className="font-medium text-slate-700 hover:text-brand-700">Submit a request</Link>
+            )}
+            <Link to="/appointments" className="font-medium text-slate-700 hover:text-brand-700">Appointments</Link>
             {user ? (
               <>
                 {isStaff(user) ? (
@@ -49,7 +52,7 @@ export default function HelpCenterLayout() {
         <Outlet />
       </main>
       <footer className="border-t border-slate-200 py-6 text-center text-sm text-slate-500">
-        Powered by <span className="font-medium text-slate-700">Opendesk</span> · {settings?.supportEmail}
+        Opendesk is powered by <span className="font-medium text-slate-700">Arch computing</span> · {settings?.supportEmail}
       </footer>
     </div>
   );

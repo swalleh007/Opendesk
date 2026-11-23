@@ -189,4 +189,48 @@ export interface Settings {
   brandColor: string;
   supportEmail: string;
   helpCenterTitle: string;
+  helpCenterDescription: string;
+  timeZone: string;
+  customerLanguage: string;
+  allowPublicRequests: string;
+  aiAgentEnabled: string;
+  aiAgentInstructions: string;
+}
+
+export interface Appointment {
+  id: number;
+  requesterId: number;
+  agentId: number | null;
+  ticketId: number | null;
+  title: string;
+  description: string | null;
+  startAt: string;
+  endAt: string;
+  status: "CONFIRMED" | "COMPLETED" | "CANCELLED";
+  requester: UserRef & { email: string };
+  agent: (UserRef & { email: string }) | null;
+  ticket: { id: number; subject: string; status: Status } | null;
+}
+
+export interface FollowUp {
+  id: number;
+  ticketId: number;
+  title: string;
+  message: string;
+  scheduledAt: string;
+  sentAt: string | null;
+  status: "PENDING" | "SENT" | "CANCELLED";
+  ticket: { id: number; subject: string; status: Status; requester: UserRef & { email: string } };
+  creator: { id: number; name: string } | null;
+}
+
+export interface ChannelConnection {
+  id: number;
+  name: string;
+  type: "WEBSITE" | "APPLICATION" | "WHATSAPP" | "SMS" | "EMAIL";
+  publicKey: string | null;
+  enabled: boolean;
+  config: Record<string, unknown>;
+  createdAt: string;
+  updatedAt: string;
 }

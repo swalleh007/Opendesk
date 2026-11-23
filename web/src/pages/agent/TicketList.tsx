@@ -52,8 +52,8 @@ export function TicketTable({
               <input type="checkbox" aria-label="Select all" checked={tickets.length > 0 && tickets.every((t) => selected?.has(t.id))} onChange={onToggleAll} />
             </th>
           )}
-          <th className="table-head w-20">ID</th>
-          <th className="table-head">Subject</th>
+          <th className="table-head w-16 whitespace-nowrap">ID</th>
+          <th className="table-head whitespace-nowrap">Subject</th>
           {!compact && <th className="table-head">Requester</th>}
           <th className="table-head">Status</th>
           <th className="table-head">Priority</th>

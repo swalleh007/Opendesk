@@ -259,6 +259,12 @@ const DEFAULT_SETTINGS = {
   brandColor: "#0f766e",
   supportEmail: "support@opendesk.local",
   helpCenterTitle: "How can we help?",
+  helpCenterDescription: "Search our knowledge base or browse categories below.",
+  timeZone: "UTC",
+  customerLanguage: "English",
+  allowPublicRequests: "true",
+  aiAgentEnabled: "false",
+  aiAgentInstructions: "",
 };
 export type Settings = typeof DEFAULT_SETTINGS;
 
@@ -271,8 +277,14 @@ export async function getSettings(): Promise<Settings> {
 
 settings.get(
   "/",
-  asyncHandler(async (_req, res) => {
-    res.json({ settings: await getSettings() });
+  asyncHandler(async (req, res) => {
+    const values = await getSettings();
+    if (req.user?.role !== "ADMIN") {
+      const { aiAgentInstructions: _privateInstructions, ...publicSettings } = values;
+      res.json({ settings: publicSettings });
+      return;
+    }
+    res.json({ settings: values });
   }),
 );
 settings.put(
@@ -285,6 +297,12 @@ settings.put(
         brandColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
         supportEmail: z.string().email().optional(),
         helpCenterTitle: z.string().min(1).max(200).optional(),
+        helpCenterDescription: z.string().min(1).max(500).optional(),
+        timeZone: z.string().min(1).max(100).optional(),
+        customerLanguage: z.string().min(1).max(100).optional(),
+        allowPublicRequests: z.enum(["true", "false"]).optional(),
+        aiAgentEnabled: z.enum(["true", "false"]).optional(),
+        aiAgentInstructions: z.string().max(10_000).optional(),
       }),
       req.body,
     );

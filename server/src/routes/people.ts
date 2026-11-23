@@ -202,7 +202,18 @@ organizations.patch(
   "/:id",
   asyncHandler(async (req, res) => {
     const body = parse(orgBody.partial(), req.body);
-    const organization = await prisma.organization.update({ where: { id: idParam(req.params.id) }, data: body });
+    const id = idParam(req.params.id);
+    const data = {
+      ...body,
+      ...(body.domain !== undefined ? { domain: body.domain?.toLowerCase() || null } : {}),
+    };
+    const organization = await prisma.organization.update({ where: { id }, data });
+    if (organization.domain) {
+      await prisma.user.updateMany({
+        where: { organizationId: null, role: "CUSTOMER", email: { endsWith: `@${organization.domain}` } },
+        data: { organizationId: organization.id },
+      });
+    }
     res.json({ organization });
   }),
 );

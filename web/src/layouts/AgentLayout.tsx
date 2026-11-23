@@ -1,8 +1,10 @@
 import { NavLink, Outlet, Navigate, useLocation, Link } from "react-router-dom";
-import { BookOpen, Building2, Home, Inbox, LogOut, Settings, Users, ExternalLink, Plus } from "lucide-react";
+import { BellRing, BookOpen, Building2, CalendarDays, Home, Inbox, LogOut, Settings, Users, ExternalLink, Plus, Moon, Sun } from "lucide-react";
 import { clsx } from "clsx";
+import { useEffect, useState } from "react";
 import { isStaff, useAuth } from "../lib/auth";
 import { Avatar, Spinner } from "../components/ui";
+import CopilotPanel from "../components/CopilotPanel";
 import { useSettings } from "../lib/queries";
 
 const nav = [
@@ -11,12 +13,21 @@ const nav = [
   { to: "/agent/customers", label: "Customers", icon: Users },
   { to: "/agent/organizations", label: "Organizations", icon: Building2 },
   { to: "/agent/kb", label: "Knowledge base", icon: BookOpen },
+  { to: "/agent/appointments", label: "Appointments", icon: CalendarDays },
+  { to: "/agent/follow-ups", label: "Follow-ups", icon: BellRing },
 ];
 
 export default function AgentLayout() {
   const { user, loading, logout } = useAuth();
   const location = useLocation();
   const { data: settings } = useSettings();
+  const [dark, setDark] = useState(() => localStorage.getItem("opendesk.theme") === "dark");
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+    localStorage.setItem("opendesk.theme", dark ? "dark" : "light");
+  }, [dark]);
+
   if (loading) return <Spinner className="h-screen" />;
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />;
   if (!isStaff(user)) return <Navigate to="/requests" replace />;
@@ -37,14 +48,23 @@ export default function AgentLayout() {
   );
 
   return (
-    <div className="flex h-screen overflow-hidden">
-      <aside className="flex w-16 shrink-0 flex-col items-center gap-1 bg-brand-900 py-3">
-        <Link to="/agent" className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-white text-brand-800" title={settings?.helpdeskName ?? "Opendesk"}>
+    <div className="flex h-dvh min-w-0 overflow-hidden dark:bg-slate-950 dark:text-slate-100">
+      <aside className="flex w-14 shrink-0 flex-col items-center gap-1 overflow-y-auto bg-[#03363d] py-2">
+        <Link to="/agent" className="mb-2 flex h-10 w-10 items-center justify-center rounded-md bg-[#78a300] text-white" title={settings?.helpdeskName ?? "Opendesk"}>
           <svg viewBox="0 0 32 32" className="h-6 w-6"><path d="M9 11a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-5l-4 4v-4a3 3 0 0 1-2-3z" fill="currentColor" /></svg>
         </Link>
         {nav.map(item)}
         {user.role === "ADMIN" && item({ to: "/agent/admin", label: "Admin", icon: Settings })}
         <div className="mt-auto flex flex-col items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setDark((value) => !value)}
+            title={dark ? "Use light mode" : "Use dark mode"}
+            aria-label={dark ? "Use light mode" : "Use dark mode"}
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-brand-100/80 hover:bg-white/10 hover:text-white"
+          >
+            {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+          </button>
           <Link to="/agent/tickets/new" title="New ticket" className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-500 text-white hover:bg-brand-600">
             <Plus className="h-5 w-5" />
           </Link>
@@ -57,9 +77,10 @@ export default function AgentLayout() {
           <Avatar name={user.name} />
         </div>
       </aside>
-      <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <Outlet />
       </main>
+      <CopilotPanel />
     </div>
   );
 }

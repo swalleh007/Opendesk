@@ -35,7 +35,7 @@ export default function HelpHome() {
       <section className="px-6 py-20 text-white" style={{ background: `linear-gradient(135deg, ${settings?.brandColor ?? "#0f766e"}, #0f172a)` }}>
         <div className="mx-auto max-w-2xl text-center">
           <h1 className="text-3xl font-bold sm:text-4xl">{settings?.helpCenterTitle ?? "How can we help?"}</h1>
-          <p className="mt-3 text-white/80">Search our knowledge base or browse categories below.</p>
+          <p className="mt-3 text-white/80">{settings?.helpCenterDescription ?? "Search our knowledge base or browse categories below."}</p>
           <div className="mt-8"><SearchBox large /></div>
         </div>
       </section>

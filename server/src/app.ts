@@ -10,6 +10,10 @@ import tickets from "./routes/tickets.js";
 import kb from "./routes/kb.js";
 import dashboard from "./routes/dashboard.js";
 import inbound from "./routes/inbound.js";
+import copilot from "./routes/copilot.js";
+import { appointments } from "./routes/appointments.js";
+import { followUps } from "./routes/followUps.js";
+import { channels } from "./routes/channels.js";
 import { users, organizations, groups } from "./routes/people.js";
 import { macros, views, triggers, sla, settings } from "./routes/config.js";
 
@@ -33,6 +37,10 @@ export function createApp() {
   app.use("/api/kb", kb);
   app.use("/api/dashboard", dashboard);
   app.use("/api/inbound", inbound);
+  app.use("/api/copilot", copilot);
+  app.use("/api/appointments", appointments);
+  app.use("/api/follow-ups", followUps);
+  app.use("/api/channels", channels);
   app.use("/api", (_req, res) => res.status(404).json({ error: "Not found" }));
 
   // In production, serve the built web app.

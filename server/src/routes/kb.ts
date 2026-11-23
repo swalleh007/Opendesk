@@ -120,8 +120,11 @@ router.post(
   "/articles/:id/vote",
   asyncHandler(async (req, res) => {
     const { helpful } = parse(z.object({ helpful: z.boolean() }), req.body);
+    const id = idParam(req.params.id);
+    const existing = await prisma.article.findUnique({ where: { id } });
+    if (!existing || (!existing.published && (!req.user || !isStaff(req.user.role)))) throw new HttpError(404, "Article not found");
     const article = await prisma.article.update({
-      where: { id: idParam(req.params.id) },
+      where: { id },
       data: helpful ? { helpfulYes: { increment: 1 } } : { helpfulNo: { increment: 1 } },
       select: { id: true, helpfulYes: true, helpfulNo: true },
     });

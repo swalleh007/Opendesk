@@ -131,10 +131,10 @@ const createSchema = z.object({
   type: z.enum(TYPES).optional(),
   status: z.enum(STATUSES).optional(),
   channel: z.enum(CHANNELS).optional(),
-  assigneeId: z.number().int().nullable().optional(),
-  groupId: z.number().int().nullable().optional(),
+  assigneeId: z.number().int().positive().nullable().optional(),
+  groupId: z.number().int().positive().nullable().optional(),
   tags: z.string().optional(),
-  requesterId: z.number().int().optional(),
+  requesterId: z.number().int().positive().optional(),
   requester: z.object({ name: z.string().min(1), email: z.string().email() }).optional(),
 });
 
@@ -207,10 +207,10 @@ const updateSchema = z.object({
   status: z.enum(STATUSES).optional(),
   priority: z.enum(PRIORITIES).optional(),
   type: z.enum(TYPES).optional(),
-  assigneeId: z.number().int().nullable().optional(),
-  groupId: z.number().int().nullable().optional(),
+  assigneeId: z.number().int().positive().nullable().optional(),
+  groupId: z.number().int().positive().nullable().optional(),
   tags: z.string().optional(),
-  requesterId: z.number().int().optional(),
+  requesterId: z.number().int().positive().optional(),
 });
 
 router.patch(
@@ -329,6 +329,7 @@ router.post(
     const ticket = await prisma.ticket.findUnique({ where: { id } });
     if (!ticket || ticket.requesterId !== req.user!.id) throw new HttpError(404, "Ticket not found");
     if (!["SOLVED", "CLOSED"].includes(ticket.status)) throw new HttpError(400, "You can rate a request once it is solved");
+    if (ticket.satisfaction) throw new HttpError(400, "You have already rated this request");
     const updated = await prisma.ticket.update({
       where: { id },
       data: { satisfaction: body.rating, satisfactionComment: body.comment ?? null },

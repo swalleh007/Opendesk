@@ -4,6 +4,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Lightbulb } from "lucide-react";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
+import { useSettings } from "../../lib/queries";
 import type { Article, Ticket } from "../../lib/types";
 import { Button, ErrorText, Field, Spinner } from "../../components/ui";
 
@@ -18,6 +19,7 @@ function useDebounced<T>(value: T, ms = 400) {
 
 export default function SubmitRequest() {
   const { user, loading } = useAuth();
+  const { data: settings } = useSettings();
   const navigate = useNavigate();
   const [form, setForm] = useState({ subject: "", body: "", type: "QUESTION", priority: "NORMAL" });
   const debounced = useDebounced(form.subject);
@@ -31,6 +33,7 @@ export default function SubmitRequest() {
     onSuccess: (r) => navigate(`/requests/${r.ticket.id}?created=1`),
   });
   if (loading) return <Spinner />;
+  if (settings?.allowPublicRequests === "false") return <Navigate to="/requests" replace />;
   if (!user) return <Navigate to="/login?next=/requests/new" replace />;
   const submit = (e: FormEvent) => {
     e.preventDefault();

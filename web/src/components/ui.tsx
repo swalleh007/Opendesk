@@ -43,12 +43,12 @@ export function Spinner({ className }: { className?: string }) {
 }
 
 const statusStyles: Record<string, string> = {
-  NEW: "bg-amber-100 text-amber-800 ring-amber-200",
-  OPEN: "bg-rose-100 text-rose-700 ring-rose-200",
-  PENDING: "bg-sky-100 text-sky-700 ring-sky-200",
-  ON_HOLD: "bg-slate-800 text-white ring-slate-800",
-  SOLVED: "bg-slate-100 text-slate-600 ring-slate-200",
-  CLOSED: "bg-slate-100 text-slate-400 ring-slate-200",
+  NEW: "bg-slate-100 text-slate-700 ring-slate-200",
+  OPEN: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+  PENDING: "bg-amber-50 text-amber-800 ring-amber-200",
+  ON_HOLD: "bg-slate-700 text-white ring-slate-700",
+  SOLVED: "bg-sky-50 text-sky-800 ring-sky-200",
+  CLOSED: "bg-slate-100 text-slate-500 ring-slate-200",
 };
 export function StatusBadge({ status, customer }: { status: string; customer?: boolean }) {
   // Customers see a simplified status vocabulary, like most help centers.

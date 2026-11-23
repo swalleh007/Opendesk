@@ -1,6 +1,6 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { clsx } from "clsx";
-import { Clock, Filter, Palette, Users, UsersRound, Wand2, Zap } from "lucide-react";
+import { Clock, Filter, Palette, Radio, Users, UsersRound, Wand2, Zap } from "lucide-react";
 
 const items = [
   { to: "team", label: "Team members", icon: Users },
@@ -10,13 +10,14 @@ const items = [
   { to: "triggers", label: "Triggers", icon: Zap },
   { to: "sla", label: "SLA policies", icon: Clock },
   { to: "settings", label: "Branding", icon: Palette },
+  { to: "channels", label: "Channels", icon: Radio },
 ];
 
 export default function AdminLayout() {
   return (
-    <div className="flex min-h-0 flex-1">
-      <aside className="w-56 shrink-0 border-r border-slate-200 bg-white">
-        <h2 className="px-4 pb-2 pt-4 text-sm font-semibold">Admin center</h2>
+    <div className="flex min-h-0 flex-1 dark:bg-slate-950 dark:text-slate-100">
+      <aside className="h-full w-48 shrink-0 overflow-y-auto border-r border-slate-200 bg-[#f8f9fa] md:w-52 dark:border-slate-800 dark:bg-slate-900">
+        <h2 className="px-4 pb-3 pt-5 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">Admin center</h2>
         <nav className="space-y-0.5 px-2">
           {items.map((i) => (
             <NavLink
