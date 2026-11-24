@@ -1,6 +1,5 @@
 # Opendesk
-
-An open-source customer service platform inspired by Zendesk: a ticketing workspace for agents, a self-service Help Center for customers, and admin tools for automation and SLAs.
+A customer service platform inspired by Zendesk: a ticketing workspace for agents, a self-service Help Center for customers, and admin tools for automation and SLAs.
 
 ## Zendesk-style experience
 - Dense, scan-friendly ticket views with saved views, bulk actions, pagination and SLA indicators.
